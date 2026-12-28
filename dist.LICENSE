@@ -89,6 +89,17 @@ Visit gstreamer at
 
 ---- ---- ---- ----
 
+This software contains the libvpx library licensed under a BSD 3-clause license with an
+additional patent grant, available at LICENSE.LIBVPX, and the bzip2 library licensed under
+a BSD-style license, available at LICENSE.BZIP2. Both are the Steam Runtime's builds.
+
+Visit them at
+
+    https://www.webmproject.org/
+    https://sourceware.org/bzip2/
+
+---- ---- ---- ----
+
 This software contains some Liberation Fonts licensed under the SIL Open Font License, available at LICENSE.OFL. These fonts are
 
     Copyright (c) 2010 Google Corporation

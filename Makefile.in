@@ -339,6 +339,29 @@ $(OBJ)/.ffmpeg-aarch64-dist:
 	touch $@
 
 ##
+## Codec libraries copied from the SDK
+##
+## GStreamer's vpx plugin is linked with the SDK's libvpx. Ferestre starts games
+## without the Steam Runtime container, and distributions have that library under
+## another name (or not at all), so a game's VP8 and VP9 videos had no decoder.
+##
+## Steam's own FFmpeg, which Proton puts on the library path, needs
+## libbz2.so.1.0. Fedora has the same library as libbz2.so.1 only, and there
+## neither winedmo nor gst-libav could load.
+##
+## Both are free to redistribute; their licences go beside dist's others.
+
+SDK_LIBS := libvpx.so.9 libbz2.so.1.0
+
+SDK_LIBS_DIST := $(foreach a,$(unix_ARCHS),$(addprefix $(DST_LIBDIR)/$(a)-linux-gnu/,$(SDK_LIBS)))
+$(SDK_LIBS_DIST): $(DST_LIBDIR)/%: /usr/lib/% | $(DST_DIR)
+	mkdir -p $(dir $@)
+	install -m 644 $< $@
+
+all-dist: $(SDK_LIBS_DIST)
+
+
+##
 ## gst-libav
 ##
 
@@ -1437,7 +1460,18 @@ DIST_WINHTTP_NEXUS_LICENSE := $(DST_BASE)/LICENSE.WINHTTP-NEXUS
 $(DIST_WINHTTP_NEXUS_LICENSE): $(WINHTTP_NEXUS_LICENSE)
 	cp -a $< $@
 
+LIBVPX_LICENSE := /usr/share/doc/libvpx9/copyright
+DIST_LIBVPX_LICENSE := $(DST_BASE)/LICENSE.LIBVPX
+$(DIST_LIBVPX_LICENSE): $(LIBVPX_LICENSE) | $(DST_DIR)
+	install -m 644 $< $@
+
+BZIP2_LICENSE := /usr/share/doc/libbz2-1.0/copyright
+DIST_BZIP2_LICENSE := $(DST_BASE)/LICENSE.BZIP2
+$(DIST_BZIP2_LICENSE): $(BZIP2_LICENSE) | $(DST_DIR)
+	install -m 644 $< $@
+
 all-dist: $(DIST_LICENSE) $(DIST_OFL_LICENSE) $(DIST_AV1_PATENTS) \
+          $(DIST_LIBVPX_LICENSE) $(DIST_BZIP2_LICENSE) \
           $(DIST_NGHTTP2_LICENSE) $(DIST_SF_PARSE_LICENSE) $(DIST_WINHTTP_NEXUS_LICENSE)
 
 
